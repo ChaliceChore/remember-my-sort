@@ -16,6 +16,10 @@ updates:
           - "io.github.libxposed*"
 
   - package-ecosystem: "github-actions"
+    ignore:
+      # v6 moved its caching into a proprietary component with separate license terms.
+      - dependency-name: "gradle/actions*"
+        versions: [">= 6"]
     commit-message:
       prefix: "ci(deps)"
     directory: "/"

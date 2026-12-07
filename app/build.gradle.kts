@@ -10,8 +10,9 @@ android {
         applicationId = "eu.hxreborn.remembermysort"
         minSdk = 30
         targetSdk = 36
-        versionCode = 310
-        versionName = "3.1.0"
+        // Fork: versionCode = upstream versionCode * 100 + fork revision.
+        versionCode = 31001
+        versionName = "3.1.0-fork.1"
     }
 
     signingConfigs {
