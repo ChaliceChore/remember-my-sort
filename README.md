@@ -8,7 +8,7 @@ An Xposed module that forces the Android file picker to remember your sorting pr
 
 <p>
   <a href="../../releases"><img src=".github/assets/badge_github.png" height="60" alt="Get it on GitHub" /></a>
-  <a href="http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22eu.hxreborn.remembermysort%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FChaliceChore%2Fremember-my-sort%22%2C%22author%22%3A%22ChaliceChore%22%2C%22name%22%3A%22Remember%20My%20Sort%20(fork)%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D"><img src=".github/assets/badge_obtainium.png" height="60" alt="Get it on Obtainium" /></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22eu.hxreborn.remembermysort%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FChaliceChore%2Fremember-my-sort%22%2C%22author%22%3A%22ChaliceChore%22%2C%22name%22%3A%22Remember%20My%20Sort%20(fork)%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D"><img src=".github/assets/badge_obtainium.png" height="60" alt="Get it on Obtainium" /></a>
 </p>
 
 > [!IMPORTANT]
