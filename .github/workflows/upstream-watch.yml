@@ -1,0 +1,81 @@
+name: Upstream watch
+
+# Checks hxreborn/remember-my-sort daily for commits not yet merged into this fork.
+# Opens (or updates) one issue listing them and whether they merge cleanly.
+
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  UPSTREAM_REPO: hxreborn/remember-my-sort
+  UPSTREAM_BRANCH: main
+  ISSUE_LABEL: upstream-sync
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Compare with upstream
+        id: compare
+        run: |
+          git remote add upstream "https://github.com/${UPSTREAM_REPO}.git"
+          git fetch --quiet upstream "${UPSTREAM_BRANCH}"
+
+          count=$(git rev-list --count "HEAD..upstream/${UPSTREAM_BRANCH}")
+          echo "count=${count}" >> "$GITHUB_OUTPUT"
+          [ "${count}" -eq 0 ] && exit 0
+
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if git merge --no-commit --no-ff "upstream/${UPSTREAM_BRANCH}" > /dev/null 2>&1; then
+            merge="Merges cleanly."
+          else
+            merge="Merge conflicts in:"$'\n'"$(git diff --name-only --diff-filter=U | sed 's/^/- `/; s/$/`/')"
+          fi
+          git merge --abort 2>/dev/null || true
+
+          {
+            echo "Upstream \`${UPSTREAM_REPO}@${UPSTREAM_BRANCH}\` has ${count} new commit(s)."
+            echo
+            git log --format='- [`%h`](https://github.com/'"${UPSTREAM_REPO}"'/commit/%H) %s' "HEAD..upstream/${UPSTREAM_BRANCH}"
+            echo
+            echo "${merge}"
+            echo
+            echo "To sync locally:"
+            echo '```'
+            echo "git fetch upstream && git merge upstream/${UPSTREAM_BRANCH}"
+            echo '```'
+          } > body.md
+
+      - name: Open or update issue
+        if: steps.compare.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create "${ISSUE_LABEL}" --color 0E8A16 --force > /dev/null
+          number=$(gh issue list --label "${ISSUE_LABEL}" --state open --json number --jq '.[0].number')
+          title="Upstream has ${{ steps.compare.outputs.count }} new commit(s)"
+          if [ -n "${number}" ]; then
+            gh issue edit "${number}" --title "${title}" --body-file body.md
+          else
+            gh issue create --title "${title}" --label "${ISSUE_LABEL}" --body-file body.md
+          fi
+
+      - name: Close issue when in sync
+        if: steps.compare.outputs.count == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label "${ISSUE_LABEL}" --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Fork is in sync with upstream."
+          done

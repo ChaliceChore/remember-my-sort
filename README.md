@@ -13,6 +13,11 @@ An Xposed module that forces the Android file picker to remember your sorting pr
   <a href="http://apps.obtainium.imranr.dev/redirect.html?r=obtainium://app/%7B%22id%22%3A%22eu.hxreborn.remembermysort%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fhxreborn%2Fremember-my-sort%22%2C%22author%22%3A%22rafareborn%22%2C%22name%22%3A%22Remember%20My%20Sort%22%2C%22additionalSettings%22%3A%22%7B%5C%22includePrereleases%5C%22%3Afalse%7D%22%7D"><img src=".github/assets/badge_obtainium.png" height="60" alt="Get it on Obtainium" /></a>
 </p>
 
+> [!IMPORTANT]
+> This is a fork of [hxreborn/remember-my-sort](https://github.com/hxreborn/remember-my-sort). It swaps the sort menu gestures: a normal tap saves a per-folder sort and a long-press updates the global sort. See [Usage](#usage). The store badges above install the original module, not this fork.
+>
+> The `Upstream watch` workflow checks upstream daily and opens an issue labeled `upstream-sync` when new commits land.
+
 ## Overview
 
 Starting with Android 11's [scoped storage](https://developer.android.com/about/versions/11/privacy/storage#scoped-storage), all apps that need file access must use the system file picker. This picker fails to persist sort preferences across directories. Sort order is kept in the root view, but navigating into any subdirectory resets it to filename A-Z. Users must manually change the sort every time they browse into a folder, regardless of how many times they've set it before.
@@ -23,12 +28,12 @@ Users have [reported the issue since 2021](https://xdaforums.com/t/google-files-
 
 From the file picker's sort menu:
 
-- Normal tap: Updates the global sort for all folders.
-- Long-press: Saves a custom sort for the current folder only. Clear it by changing sort without long-press.
+- Normal tap: Saves a custom sort for the current folder only.
+- Long-press: Updates the global sort for all folders and clears the current folder's custom sort.
 
 > [!NOTE]
 > Per-folder sorting quirks:
-> 1. Recent view can't have per-folder sort. Long-pressing there updates the global sort instead.
+> 1. Recent view can't have per-folder sort. A normal tap there applies the sort without saving it. Long-press to update the global sort.
 > 2. Sort settings are stored per content provider. The same folder reached through different entry points may be treated separately (e.g., Downloads via quick access vs. via root storage).
 
 ## Requirements

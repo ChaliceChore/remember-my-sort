@@ -8,6 +8,7 @@ import eu.hxreborn.remembermysort.data.GlobalSortPreferenceStore
 import eu.hxreborn.remembermysort.model.ReflectedDimension
 import eu.hxreborn.remembermysort.model.ReflectedSortModel
 import eu.hxreborn.remembermysort.model.SortPreference
+import eu.hxreborn.remembermysort.model.SortTarget
 import eu.hxreborn.remembermysort.util.ToastHelper
 import eu.hxreborn.remembermysort.util.accessibleField
 import io.github.libxposed.api.XposedInterface
@@ -19,6 +20,9 @@ object SortCursorHooker : XposedInterface.Hooker {
     private var dimensionFields: ReflectedDimension? = null
 
     private val lastGlobalSort = Collections.synchronizedMap(WeakHashMap<Any, SortPreference>())
+
+    // Unsaved sorts picked by a normal tap in views without folders (Recent).
+    private val temporarySort = Collections.synchronizedMap(WeakHashMap<Any, SortPreference>())
 
     override fun intercept(chain: XposedInterface.Chain): Any? {
         chain.thisObject?.let(::saveOrRestoreSort)
@@ -45,11 +49,35 @@ object SortCursorHooker : XposedInterface.Hooker {
         folder: FolderContext?,
     ) {
         val pref = getCurrentSortPref(sortModel, fields) ?: return
+        val target = LongPressHook.takeTarget()
+
+        if (target == SortTarget.Temporary) {
+            // Keep isUserSpecified set so the restore path does not overwrite it.
+            temporarySort[sortModel] = pref
+            ToastHelper.show("Sort not saved (long-press to save globally)")
+            log("applied temporary-sort pos=${pref.position} dir=${pref.direction}")
+            return
+        }
+
+        if (target == null) {
+            val temporary = temporarySort[sortModel]
+            if (temporary != null) {
+                if (folder == null && temporary == pref) return
+                // Left the view or sort changed elsewhere: drop the unsaved sort.
+                temporarySort.remove(sortModel)
+                fields.isUserSpecified.setBoolean(sortModel, false)
+                if (temporary == pref) {
+                    restoreSort(sortModel, fields, folder?.toKey())
+                    return
+                }
+            }
+        }
+
+        temporarySort.remove(sortModel)
         fields.isUserSpecified.setBoolean(sortModel, false)
 
-        val perFolderTargetKey = LongPressHook.takePerFolderTarget()
-        if (perFolderTargetKey != null) {
-            FolderSortPreferenceStore.persist(perFolderTargetKey, pref)
+        if (target is SortTarget.Folder) {
+            FolderSortPreferenceStore.persist(target.key, pref)
             lastGlobalSort.remove(sortModel)
 
             val displayName = folder?.displayName() ?: "folder"
